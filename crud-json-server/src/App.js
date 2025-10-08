@@ -3,15 +3,18 @@ import React, { Component } from "react";
 import Lists from "./Lists";
 import CreateList from "./CreateList";
 
+// Absolute URL to your API
+const BASE = "http://localhost:5000/api/books";
+
 class App extends Component {
   state = {
     loading: false,
     alldata: [],
     error: null,
-    // For Create modal
+    // For Create form
     title: "",
     author: "",
-    // For Update/Delete modals
+    // For Update/Delete forms
     singleId: null,
     singleTitle: "",
     singleAuthor: ""
@@ -25,53 +28,35 @@ class App extends Component {
   getLists = async () => {
     try {
       this.setState({ loading: true, error: null });
-      // Using CRA proxy: package.json -> "proxy": "http://localhost:5000"
-      const res = await fetch("/lists");
+      const res = await fetch(BASE);
       if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`);
       const json = await res.json();
-      this.setState({
-        alldata: Array.isArray(json) ? json : [],
-        loading: false
-      });
+      this.setState({ alldata: Array.isArray(json) ? json : [], loading: false });
     } catch (err) {
       this.setState({ error: err.message || String(err), loading: false });
     }
   };
 
-  // ------- form input handler (create + update) -------
+  // ------- form input handler -------
   handleChange = (e) => {
     const { name, value } = e.target;
     this.setState({ [name]: value });
   };
 
-  // ------- CREATE: force numeric id to avoid nanoid like "9e59" -------
+  // ------- CREATE -------
   createList = async (e) => {
     e.preventDefault();
     try {
-      const { title, author, alldata } = this.state;
-
-      // Basic guard
+      const { title, author } = this.state;
       if (!title.trim() || !author.trim()) {
         this.setState({ error: "Title and Author are required." });
         return;
       }
-
-      // Compute next numeric ID from current data
-      const nextId =
-        (alldata.length
-          ? Math.max(
-              ...alldata.map((b) =>
-                typeof b.id === "number" ? b.id : Number(b.id) || 0
-              )
-            )
-          : 0) + 1;
-
-      await fetch("/lists", {
+      await fetch(BASE, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: nextId, title, author })
+        body: JSON.stringify({ title, author })
       });
-
       this.setState({ title: "", author: "" });
       await this.getLists();
     } catch (err) {
@@ -79,15 +64,15 @@ class App extends Component {
     }
   };
 
-  // ------- READ: single (for update/delete modals) -------
-  getSingleList = async (e, id) => {
+  // ------- READ: single (for modals) -------
+  getSingleList = async (_e, id) => {
     try {
       this.setState({
         singleId: id,
         singleTitle: "Loading...",
         singleAuthor: "Loading..."
       });
-      const res = await fetch(`/lists/${id}`);
+      const res = await fetch(`${BASE}/${id}`);
       if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`);
       const json = await res.json();
       this.setState({
@@ -105,18 +90,15 @@ class App extends Component {
     e.preventDefault();
     try {
       const { singleTitle, singleAuthor } = this.state;
-
       if (!singleTitle.trim() || !singleAuthor.trim()) {
         this.setState({ error: "Title and Author are required." });
         return;
       }
-
-      await fetch(`/lists/${id}`, {
+      await fetch(`${BASE}/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ title: singleTitle, author: singleAuthor })
       });
-
       await this.getLists();
     } catch (err) {
       this.setState({ error: err.message || String(err) });
@@ -127,7 +109,7 @@ class App extends Component {
   deleteList = async (e, id) => {
     e.preventDefault();
     try {
-      await fetch(`/lists/${id}`, { method: "DELETE" });
+      await fetch(`${BASE}/${id}`, { method: "DELETE" });
       await this.getLists();
     } catch (err) {
       this.setState({ error: err.message || String(err) });
@@ -141,6 +123,7 @@ class App extends Component {
       error,
       title,
       author,
+      singleId,        // <-- include
       singleTitle,
       singleAuthor
     } = this.state;
@@ -149,10 +132,10 @@ class App extends Component {
       <>
         <div className="container py-3">
           <div className="d-flex align-items-center justify-content-between">
-            <h2 className="my-2">CRUD Demo (JSON Server)</h2>
+            <h2 className="my-2">Book List</h2>
             <div className="d-flex gap-2">
               <button className="btn btn-outline-secondary" onClick={this.getLists}>
-                Get Lists
+                Refresh
               </button>
               <CreateList
                 title={title}
@@ -176,6 +159,7 @@ class App extends Component {
             handleChange={this.handleChange}
             updateList={this.updateList}
             deleteList={this.deleteList}
+            singleId={singleId}                // <-- pass to Lists
             singleTitle={singleTitle}
             singleAuthor={singleAuthor}
           />

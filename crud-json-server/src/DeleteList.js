@@ -1,62 +1,38 @@
 // src/DeleteList.js
-import React, { useState } from "react";
-import { Modal, Button, Form } from "react-bootstrap";
+import React from "react";
 
-export default function DeleteList({
-  id,
-  singleTitle,
-  singleAuthor,
-  getSingleList,
-  deleteList,
-}) {
-  const [show, setShow] = useState(false);
-
-  const openAndLoad = async (e) => {
-    await getSingleList(e, id);
-    setShow(true);
-  };
-
+export default function DeleteList({ singleId, deleteList }) {
   return (
-    <>
-      <Button size="sm" variant="danger" onClick={openAndLoad}>
-        Delete
-      </Button>
+    <div
+      className="modal fade"
+      id="deleteModal"
+      tabIndex="-1"
+      aria-labelledby="deleteModalLabel"
+      aria-hidden="true"
+    >
+      <div className="modal-dialog">
+        <div className="modal-content">
+          <form onSubmit={(e) => deleteList(e, singleId)}>
+            <div className="modal-header">
+              <h5 className="modal-title" id="deleteModalLabel">Delete Book</h5>
+              <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close" />
+            </div>
 
-      <Modal show={show} onHide={() => setShow(false)}>
-        <Modal.Header closeButton>
-          <Modal.Title>Delete Book #{id}</Modal.Title>
-        </Modal.Header>
+            <div className="modal-body">
+              Are you sure you want to delete this book?
+            </div>
 
-        <Modal.Body>
-          <Form>
-            <Form.Group className="mb-3">
-              <Form.Label>Title</Form.Label>
-              <Form.Control type="text" value={singleTitle} disabled readOnly />
-            </Form.Group>
-
-            <Form.Group>
-              <Form.Label>Author</Form.Label>
-              <Form.Control type="text" value={singleAuthor} disabled readOnly />
-            </Form.Group>
-          </Form>
-        </Modal.Body>
-
-        {/* ✅ Correct tag */}
-        <Modal.Footer>
-          <Button variant="secondary" onClick={() => setShow(false)}>
-            Close
-          </Button>
-          <Button
-            variant="danger"
-            onClick={async (e) => {
-              await deleteList(e, id);
-              setShow(false);
-            }}
-          >
-            Delete
-          </Button>
-        </Modal.Footer>
-      </Modal>
-    </>
+            <div className="modal-footer">
+              <button type="button" className="btn btn-secondary" data-bs-dismiss="modal">
+                Cancel
+              </button>
+              <button type="submit" className="btn btn-danger" data-bs-dismiss="modal">
+                Delete
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
   );
 }

@@ -1,63 +1,66 @@
 // src/UpdateList.js
-import React, { useState } from "react";
-import { Modal, Button, Form } from "react-bootstrap";
+import React from "react";
 
 export default function UpdateList({
-  id,
+  singleId,
   singleTitle,
   singleAuthor,
-  getSingleList,
   handleChange,
   updateList
 }) {
-  const [show, setShow] = useState(false);
-
-  const openAndLoad = async (e) => {
-    await getSingleList(e, id);
-    setShow(true);
-  };
-
   return (
-    <>
-      <Button size="sm" variant="warning" onClick={openAndLoad}>Update</Button>
+    <div
+      className="modal fade"
+      id="updateModal"
+      tabIndex="-1"
+      aria-labelledby="updateModalLabel"
+      aria-hidden="true"
+    >
+      <div className="modal-dialog">
+        <div className="modal-content">
+          <form onSubmit={(e) => updateList(e, singleId)}>
+            <div className="modal-header">
+              <h5 className="modal-title" id="updateModalLabel">Edit Book</h5>
+              <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close" />
+            </div>
 
-      <Modal show={show} onHide={() => setShow(false)}>
-        <Modal.Header closeButton><Modal.Title>Update Book #{id}</Modal.Title></Modal.Header>
-        <Modal.Body>
-          <Form>
-            <Form.Group className="mb-3">
-              <Form.Label>Title</Form.Label>
-              <Form.Control
-                type="text"
-                name="singleTitle"
-                value={singleTitle}
-                onChange={handleChange}
-              />
-            </Form.Group>
-            <Form.Group>
-              <Form.Label>Author</Form.Label>
-              <Form.Control
-                type="text"
-                name="singleAuthor"
-                value={singleAuthor}
-                onChange={handleChange}
-              />
-            </Form.Group>
-          </Form>
-        </Modal.Body>
-        <Modal.Footer>
-          <Button variant="secondary" onClick={() => setShow(false)}>Close</Button>
-          <Button
-            variant="warning"
-            onClick={async (e) => {
-              await updateList(e, id);
-              setShow(false);
-            }}
-          >
-            Update
-          </Button>
-        </Modal.Footer>
-      </Modal>
-    </>
+            <div className="modal-body">
+              <div className="mb-3">
+                <label htmlFor="singleTitle" className="form-label">Book Title</label>
+                <input
+                  id="singleTitle"
+                  name="singleTitle"
+                  className="form-control"
+                  value={singleTitle}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+
+              <div className="mb-3">
+                <label htmlFor="singleAuthor" className="form-label">Author</label>
+                <input
+                  id="singleAuthor"
+                  name="singleAuthor"
+                  className="form-control"
+                  value={singleAuthor}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="modal-footer">
+              <button type="button" className="btn btn-secondary" data-bs-dismiss="modal">
+                Cancel
+              </button>
+              <button type="submit" className="btn btn-primary" data-bs-dismiss="modal">
+                Save
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
   );
 }
